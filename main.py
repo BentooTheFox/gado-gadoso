@@ -1,37 +1,20 @@
-from src.core import file_system
-from src.core import telegram
-from src.core import scrapper
-from src.core import safety
-from time import sleep
-
-INTERVAL = 60*10
+import os, requests
+from src import scrapper
+from src import safety
 
 safety._setup_logger()
-love_messenger = scrapper.Love()
-CHAT_ID = file_system.get_chat_id()
-RUN = True
 
-while RUN:
-    try:
-        sleep(INTERVAL)
-        ph = love_messenger.choose_phrase()
-        telegram.enviar_telegram(CHAT_ID, txt=ph)
+gado_gadoso = scrapper.Love()
 
-    except KeyboardInterrupt:
-        print("--- MENU ---")
-        print("0 - Sair")
-        print("1 - Ajustar tempo")
+CHAT_ID = os.environ["CHAT_ID"]
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+URL = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
-        while True:
-            try:
-                match int(input(">>> ")):
-                    case 0:
-                        RUN = False
-                        break
+post_data = {
+    "text": gado_gadoso.choose_phrase(),
+    "chat_id": CHAT_ID
+}
 
-                    case 1:
-                        INTERVAL = int(input("Novo intervalo (em segundos): "))
-                        print("Atualizado.")
-                        break
-            except:
-                continue
+# Ao executar o arquivo, envia-se uma mensagem.
+# main.py foi feito para ser acionado por Cron Job externo.
+requests.post(URL, post_data)
